@@ -1,0 +1,43 @@
+# cradlebox.conf - your local install config.
+# Copy to cradlebox.conf and edit. The real cradlebox.conf is gitignored.
+
+# ---- what to back up ---------------------------------------------------------
+
+# Directories Borg will archive. Add as many as you want.
+# Tip: keep the list short. Borg deduplicates across runs, not across paths,
+# so adding redundant nested paths just slows things down.
+SOURCES=("/path/to/your/data")
+
+# ---- where the Borg repository lives -----------------------------------------
+
+# IMPORTANT: a backup that lives on the same physical disk as the source is
+# not a backup. Use a separate disk, ideally a separate machine.
+BORG_REPO_PATH="/path/to/borg/repo"
+
+# ---- pre-hook staging area ---------------------------------------------------
+
+# Where pre-hook outputs (DB dumps) are temporarily written before borg create
+# picks them up. MUST be inside one of SOURCES so the dumps end up inside the
+# archive. Wiped after every run via a trap.
+DUMPS_DIR="${SOURCES[0]}/_cradlebox_dumps"
+
+# ---- which pre-hooks to run --------------------------------------------------
+
+# Each name must match a file in hooks.d/<name>.sh
+# See hooks.d/README.md for the helper API and how to add your own.
+# Example: ENABLED_HOOKS=(vaultwarden paperless-ngx)
+ENABLED_HOOKS=()
+
+# ---- borg settings -----------------------------------------------------------
+
+ARCHIVE_PREFIX="cradlebox"          # archives named <prefix>-YYYY-MM-DDThh:mm
+COMPRESSION="zstd,3"                # see `borg help compression`
+
+# Retention. `borg prune` keeps the most recent in each window with overlap.
+KEEP_DAILY=7
+KEEP_WEEKLY=4
+KEEP_MONTHLY=6
+
+# Day to run `borg compact` (reclaims space from deleted segments).
+# 1=Mon ... 7=Sun. 0 disables. Compaction is slow, so we don't do it daily.
+COMPACT_DAY=7

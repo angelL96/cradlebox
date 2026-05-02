@@ -1,0 +1,21 @@
+# Borg exclude patterns. Copy to exclude.list and adjust to your setup.
+# Pattern syntax: https://borgbackup.readthedocs.io/en/stable/usage/help.html#borg-help-patterns
+
+# ---- OS junk -----------------------------------------------------------------
+- sh:**/lost+found
+- sh:**/*.tmp
+- sh:**/.Trash-*
+- sh:**/.DS_Store
+- sh:**/Thumbs.db
+
+# ---- common large + regenerable artifacts (uncomment what applies) -----------
+# - sh:**/node_modules
+# - sh:**/__pycache__
+# - sh:**/.cache
+# - sh:**/*.tmp.db
+
+# ---- service-specific caches you probably don't need to back up --------------
+# - sh:**/ollama/models/blobs        # re-pullable
+# - sh:**/jellyfin/cache             # transcode cache
+# - sh:**/plex/Cache
+# - sh:**/immich/thumbs              # regenerable from originals

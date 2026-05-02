@@ -1,0 +1,14 @@
+# Local install config (your paths, your services)
+cradlebox.conf
+
+# Borg passphrase
+passphrase.env
+
+# Local borg exclude file (the .example is what's tracked)
+exclude.list
+
+# Logs
+*.log
+
+# macOS
+.DS_Store
