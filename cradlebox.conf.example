@@ -28,6 +28,33 @@ DUMPS_DIR="${SOURCES[0]}/_cradlebox_dumps"
 # Example: ENABLED_HOOKS=(vaultwarden paperless-ngx)
 ENABLED_HOOKS=()
 
+# ---- hook path and credential overrides --------------------------------------
+
+# Each hook ships with a default path that assumes a Docker compose layout:
+# ${SOURCES[0]}/<service>/... If your install puts a service somewhere else,
+# or you use Postgres instead of the default, override here. This file is
+# sourced before any hook runs, so anything defined here is visible to them.
+#
+# See README.md "Configuring hook paths and credentials" for the full list of
+# variables per hook. Common ones (uncomment and edit as needed):
+#
+# vaultwarden:
+#VAULTWARDEN_DB="${SOURCES[0]}/vaultwarden/db.sqlite3"
+#
+# nginx-proxy-manager:
+#NPM_DB="${SOURCES[0]}/proxy-manager/data/database.sqlite"
+#
+# paperless-ngx (defaults to SQLite, set backend=postgres to switch):
+#PAPERLESS_DB_BACKEND="sqlite"
+#PAPERLESS_DB="${SOURCES[0]}/paperless/data/db.sqlite3"
+#
+# nextcloud (defaults to MySQL, set backend=postgres to switch):
+#NEXTCLOUD_DB_BACKEND="mysql"
+#NEXTCLOUD_DB_HOST="localhost"
+#NEXTCLOUD_DB_USER="nextcloud"
+#NEXTCLOUD_DB_NAME="nextcloud"
+# # MySQL password via ~/.my.cnf, Postgres password via ~/.pgpass
+
 # ---- borg settings -----------------------------------------------------------
 
 ARCHIVE_PREFIX="cradlebox"          # archives named <prefix>-YYYY-MM-DDThh:mm
