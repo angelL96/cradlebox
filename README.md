@@ -22,6 +22,7 @@ cradlebox is a bash script that shells out to Borg and (optionally) database CLI
 | Tool | When you need it | Install (Debian / Ubuntu / UGOS) |
 |---|---|---|
 | `borg` (BorgBackup) | Always | `sudo apt install borgbackup` |
+| `curl` | If you enable Telegram notifications | `sudo apt install curl` |
 | `sqlite3` | If you enable any SQLite hook (vaultwarden, nginx-proxy-manager, paperless on SQLite) | `sudo apt install sqlite3` |
 | `pg_dump` | If you enable a Postgres hook (paperless on Postgres, nextcloud on Postgres) | `sudo apt install postgresql-client` |
 | `mysqldump` | If you enable a MySQL or MariaDB hook (Nextcloud, etc.) | `sudo apt install default-mysql-client` |
@@ -103,6 +104,13 @@ The Quickstart pastes a working `cradlebox.conf` and auto-generates `passphrase.
 - **`COMPRESSION`**: passed to `borg create --compression`. Default `zstd,3` is the sweet spot for speed and ratio.
 - **`KEEP_DAILY` / `KEEP_WEEKLY` / `KEEP_MONTHLY`**: retention windows for `borg prune`. Defaults 7 / 4 / 6.
 - **`COMPACT_DAY`**: day-of-week to run `borg compact` (1=Mon ... 7=Sun, 0 disables). Compaction is slow, so it is not done daily.
+- **`TELEGRAM_ENABLED`**: set to `"true"` to enable Telegram notifications.
+- **`TELEGRAM_BOT_TOKEN`**: Bot token from `@BotFather`.
+- **`TELEGRAM_CHAT_ID`**: chat id to receive notifications.
+- **`TELEGRAM_NOTIFY_ON_START`** / **`TELEGRAM_NOTIFY_ON_SUCCESS`** / **`TELEGRAM_NOTIFY_ON_FAILURE`**: per-event toggles.
+- **`TELEGRAM_OUTPUT_MODE`**: `summary`, `tail`, or `document`.
+- **`TELEGRAM_TAIL_LINES`**: number of lines sent when output mode is `tail`.
+- **`TELEGRAM_MESSAGE_PREFIX`**: string prepended to all Telegram messages.
 
 Common shapes for `SOURCES`:
 
@@ -118,6 +126,33 @@ Common shapes for `SOURCES`:
   ```bash
   SOURCES=("/var/lib/myapp")
   ```
+
+### Telegram notifications
+
+Telegram notifications are optional and best-effort. If Telegram API calls fail, backup execution still completes and keeps the normal cron/log behavior.
+
+1. Create a bot with `@BotFather` and copy its token.
+2. Start a chat with your bot (or add it to a group and send one message).
+3. Get the target chat id (private or group).
+4. Set these in `cradlebox.conf`:
+
+```bash
+TELEGRAM_ENABLED="true"
+TELEGRAM_BOT_TOKEN="123456789:AA..."
+TELEGRAM_CHAT_ID="123456789"
+TELEGRAM_NOTIFY_ON_START="true"
+TELEGRAM_NOTIFY_ON_SUCCESS="true"
+TELEGRAM_NOTIFY_ON_FAILURE="true"
+TELEGRAM_OUTPUT_MODE="tail"      # summary | tail | document
+TELEGRAM_TAIL_LINES=80
+TELEGRAM_MESSAGE_PREFIX="[cradlebox]"
+```
+
+Output modes:
+
+- `summary`: only status metadata (host, archive name, duration, exit code on failure).
+- `tail`: status metadata plus the log tail from this run.
+- `document`: status metadata plus upload of the full run log as a Telegram document.
 
 ### `passphrase.env`
 
