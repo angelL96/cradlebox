@@ -132,20 +132,55 @@ If your Vaultwarden / Bitwarden is what you're backing up, the password-manager 
 
 These come with batteries-included pre-hooks:
 
-| Service | Hook name | Notes |
+| Service | Hook name | What it does |
 |---|---|---|
 | Vaultwarden | `vaultwarden` | SQLite online backup |
 | Nginx Proxy Manager | `nginx-proxy-manager` | SQLite online backup |
-| Paperless-ngx | `paperless-ngx` | SQLite (default) or Postgres |
-| Nextcloud | `nextcloud` | MySQL / MariaDB or Postgres |
+| Paperless-ngx | `paperless-ngx` | SQLite (default) or Postgres dump |
+| Nextcloud | `nextcloud` | MySQL/MariaDB (default) or Postgres dump |
 | Home Assistant | `home-assistant` | Documented noop, HA does its own native backups |
 | AdGuard Home | `adguard-home` | Documented noop, files captured plain |
 
-Enable in `cradlebox.conf`:
+Enable the ones you run in `cradlebox.conf`:
 
 ```bash
 ENABLED_HOOKS=(vaultwarden paperless-ngx)
 ```
+
+### Configuring hook paths and credentials
+
+Each hook ships with a default path that assumes the typical Docker compose layout: each service has its own subdirectory under `${SOURCES[0]}` (e.g. `/mnt/data/vaultwarden/`, `/mnt/data/proxy-manager/`). **If your services live elsewhere, you must override the path** by setting environment variables in `cradlebox.conf`, alongside `SOURCES` and `ENABLED_HOOKS`. The whole config file is sourced before any hook runs, so any variable you set there is visible to the hooks.
+
+**vaultwarden**
+- `VAULTWARDEN_DB` (default `${SOURCES[0]}/vaultwarden/db.sqlite3`)
+
+**nginx-proxy-manager**
+- `NPM_DB` (default `${SOURCES[0]}/proxy-manager/data/database.sqlite`)
+
+**paperless-ngx**
+- `PAPERLESS_DB_BACKEND` (default `sqlite`, set to `postgres` if your install uses Postgres)
+- SQLite: `PAPERLESS_DB` (default `${SOURCES[0]}/paperless/data/db.sqlite3`)
+- Postgres: `PAPERLESS_PG_DB` (default `paperless`), plus the standard `PGHOST` / `PGUSER` / `PGPASSWORD` env vars (or `~/.pgpass`)
+
+**nextcloud**
+- `NEXTCLOUD_DB_BACKEND` (default `mysql`, set to `postgres` for Postgres)
+- MySQL/MariaDB: `NEXTCLOUD_DB_HOST` (default `localhost`), `NEXTCLOUD_DB_USER` (default `nextcloud`), `NEXTCLOUD_DB_NAME` (default `nextcloud`). Password via `~/.my.cnf`.
+- Postgres: `NEXTCLOUD_DB_USER` (default `nextcloud`), `NEXTCLOUD_DB_NAME` (default `nextcloud`), plus `PGHOST` / `PGPASSWORD` (or `~/.pgpass`)
+
+Example: Vaultwarden mounted at a non-default path, Nextcloud running on Postgres on a remote host.
+
+```bash
+ENABLED_HOOKS=(vaultwarden nextcloud)
+
+VAULTWARDEN_DB="/srv/vw/data/db.sqlite3"
+
+NEXTCLOUD_DB_BACKEND="postgres"
+NEXTCLOUD_DB_USER="ncuser"
+NEXTCLOUD_DB_NAME="nextcloud"
+PGHOST="db.internal"
+```
+
+If a hook cannot find its DB at the resolved path, it exits non-zero and `cradlebox.sh` aborts before `borg create` runs. So a misconfigured path fails loudly on the first run, not silently months later.
 
 Don't see your service? Adding a hook is a 5-line file. See `hooks.d/README.md` and `CONTRIBUTING.md`.
 

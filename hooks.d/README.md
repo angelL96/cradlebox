@@ -14,14 +14,32 @@ Each entry is the name of a file in this directory: `hooks.d/<name>.sh`.
 
 ## Available hooks
 
-| Hook | What it does |
-|---|---|
-| `vaultwarden` | SQLite online backup of Vaultwarden's `db.sqlite3` |
-| `nginx-proxy-manager` | SQLite online backup of NPM's `database.sqlite` |
-| `paperless-ngx` | SQLite or Postgres dump (set `PAPERLESS_DB_BACKEND`) |
-| `nextcloud` | MySQL or Postgres dump (set `NEXTCLOUD_DB_BACKEND`) |
-| `home-assistant` | Noop. Documents that HA's own backup automation handles this. |
-| `adguard-home` | Noop. Documents that AdGuard's `stats.db` is not real SQLite. |
+| Hook | What it does | Main override |
+|---|---|---|
+| `vaultwarden` | SQLite online backup of Vaultwarden's `db.sqlite3` | `VAULTWARDEN_DB` |
+| `nginx-proxy-manager` | SQLite online backup of NPM's `database.sqlite` | `NPM_DB` |
+| `paperless-ngx` | SQLite or Postgres dump | `PAPERLESS_DB_BACKEND` |
+| `nextcloud` | MySQL or Postgres dump | `NEXTCLOUD_DB_BACKEND` |
+| `home-assistant` | Noop, HA's own backup automation handles this | (none) |
+| `adguard-home` | Noop, AdGuard's `stats.db` is not real SQLite | (none) |
+
+## Overriding hook paths
+
+Hooks ship with defaults that assume a typical Docker compose layout: each service has its own subdirectory under `${SOURCES[0]}` (e.g. `${SOURCES[0]}/vaultwarden/db.sqlite3`). If your install differs, set the override variable in `cradlebox.conf`. The whole config file is sourced before any hook runs, so the variables are visible to the hooks.
+
+```bash
+# cradlebox.conf
+ENABLED_HOOKS=(vaultwarden nextcloud)
+
+VAULTWARDEN_DB="/srv/vw/data/db.sqlite3"
+
+NEXTCLOUD_DB_BACKEND="postgres"
+NEXTCLOUD_DB_USER="ncuser"
+NEXTCLOUD_DB_NAME="nextcloud"
+PGHOST="db.internal"
+```
+
+See the main `README.md` ("Configuring hook paths and credentials") for the full per-hook list of defaults and override variables, including Postgres and MySQL credentials for `paperless-ngx` and `nextcloud`.
 
 ## Helpers available inside a hook
 
@@ -45,9 +63,9 @@ Wraps `mysqldump --single-transaction --quick`. Pass connection args (`--host`, 
 ## Writing your own hook
 
 1. Create `hooks.d/<your-service>.sh`.
-2. Use a `<UPPER>_DB`-style env var to let users override the source path.
-3. Call one of the helpers.
-4. Add a row to the table above.
+2. Use an UPPERCASE env var (convention: `<SERVICE>_DB` for SQLite, `<SERVICE>_DB_*` for Postgres/MySQL connection details) so users can override paths and credentials from `cradlebox.conf`. Default it to `${SOURCES[0]}/<your-service>/...` for the Docker-compose case.
+3. Call one of the helpers (`dump_sqlite`, `dump_postgres`, `dump_mysql`).
+4. Add a row to the "Available hooks" table above, including the main override variable.
 5. Open a PR. See `CONTRIBUTING.md`.
 
 Skeleton:
