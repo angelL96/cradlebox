@@ -68,3 +68,21 @@ KEEP_MONTHLY=6
 # Day to run `borg compact` (reclaims space from deleted segments).
 # 1=Mon ... 7=Sun. 0 disables. Compaction is slow, so we don't do it daily.
 COMPACT_DAY=7
+
+# ---- telegram notifications (optional) --------------------------------------
+#
+# Send notifications from cradlebox using a Telegram bot.
+# 1) Create a bot with @BotFather and copy the token.
+# 2) Start a chat with the bot and send one message.
+# 3) Find your chat id (private or group) and set it below.
+#
+# Note: this is best-effort only. Telegram errors never fail backups.
+TELEGRAM_ENABLED="false"
+TELEGRAM_BOT_TOKEN=""
+TELEGRAM_CHAT_ID=""
+TELEGRAM_NOTIFY_ON_START="true"
+TELEGRAM_NOTIFY_ON_SUCCESS="true"
+TELEGRAM_NOTIFY_ON_FAILURE="true"
+TELEGRAM_OUTPUT_MODE="tail"      # summary | tail | document
+TELEGRAM_TAIL_LINES=80
+TELEGRAM_MESSAGE_PREFIX="[cradlebox]"
